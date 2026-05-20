@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krai Ma Saii</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 480px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-copy {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background-color: #218838;
+        }
+
+        .btn-reset {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #c82333;
+        }
+
+        .toast {
+            display: none;
+            text-align: center;
+            background-color: #333;
+            color: white;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .student-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .student-item:hover {
+            background: #e9ecef;
+        }
+
+        .student-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .student-info {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .student-item.absent {
+            background-color: #fff5f5;
+            border: 1px solid #ffe3e3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h2>Checkmate!</h2>
+        <div class="subtitle">mark = late</div>
+
+        <div id="toast" class="toast">copy name list to clipboard!</div>
+
+        <div class="button-group">
+            <button class="btn-copy" onclick="copyAbsentList()">Who are late</button>
+            <button class="btn-reset" onclick="resetChecklist()">Reset</button>
+        </div>
+
+        <div id="studentList" class="student-list"></div>
+    </div>
+
+    <script>
+        const students = [
+            { id: 1, name: "ก้องภพ" },
+            { id: 2, name: "โชติก" },
+            { id: 3, name: "ภูดิศ" },
+            { id: 4, name: "วชิรวิทย์" },
+            { id: 5, name: "สุภัทรพล" },
+            { id: 6, name: "โสมนัส" },
+            { id: 7, name: "อภิศักดิ์" },
+            { id: 8, name: "ไอย์ดิน" },
+            { id: 9, name: "บรรณวัชร" },
+            { id: 10, name: "อภิวัฒน์" },
+            { id: 11, name: "พรเทพ" },
+            { id: 12, name: "รณกร" },
+            { id: 13, name: "กนกอร" },
+            { id: 14, name: "ขวัญชนก" },
+            { id: 15, name: "ญัฐธิดา" },
+            { id: 16, name: "ญัฐณิชา" },
+            { id: 17, name: "ดรัลพร" },
+            { id: 18, name: "นันท์นภัส" },	
+            { id: 19, name: "นิลาวัลย์" },
+            { id: 20, name: "ปาริสา" },
+            { id: 21, name: "พรนภา" },
+            { id: 22, name: "พรพิชชา" },
+            { id: 23, name: "เพียงฟ้า" },
+            { id: 24, name: "ภัทรวดี" },
+            { id: 25, name: "รวีวรรณ" },
+            { id: 26, name: "วิรัญชนา" },
+            { id: 27, name: "สู่ขวัญ" },
+            { id: 28, name: "ชุติมันต์" },
+            { id: 29, name: "ณิชาพร" },
+            { id: 30, name: "ประภาวดี" },
+            { id: 31, name: "ปิยาภรณ์" },
+            { id: 32, name: "ชุติมน" },
+            { id: 33, name: "วรัญญา" },
+            { id: 34, name: "สุพรรณี" },
+            { id: 35, name: "ฐิติมา" },
+            { id: 36, name: "ปาณกวิน" }
+        ];
+
+        const listContainer = document.getElementById("studentList");
+        const toast = document.getElementById("toast");
+
+        function renderStudents() {
+            listContainer.innerHTML = "";
+            students.forEach(student => {
+                const item = document.createElement("label");
+                item.className = "student-item";
+                
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.value = student.id;
+                checkbox.dataset.name = student.name;
+                
+                checkbox.addEventListener("change", function() {
+                    if(this.checked) {
+                        item.classList.add("absent");
+                    } else {
+                        item.classList.remove("absent");
+                    }
+                });
+
+                const info = document.createElement("span");
+                info.className = "student-info";
+                info.innerText = `${student.name} (เลขที่ ${student.id})`;
+
+                item.appendChild(checkbox);
+                item.appendChild(info);
+                listContainer.appendChild(item);
+            });
+        }
+
+        function copyAbsentList() {
+            const checkedBoxes = document.querySelectorAll('.student-list input[type="checkbox"]:checked');
+            
+            if (checkedBoxes.length === 0) {
+                alert("เย้! วันนี้มาครบทุกคน ไม่มีคนขาดเรียน");
+                return;
+            }
+
+            let textToCopy = "สาย:";
+            checkedBoxes.forEach((box) => {
+                const name = box.dataset.name;
+                const id = box.value;
+                textToCopy += ` ${name} \n`;
+            });
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => showSuccessToast())
+                    .catch(() => fallbackCopy(textToCopy)); 
+            } else {
+                fallbackCopy(textToCopy); 
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            document.body.appendChild(textArea);
+            
+            textArea.focus();
+            textArea.select();
+            textArea.setSelectionRange(0, 99999); 
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showSuccessToast();
+                } else {
+                    showManualCopyAlert(text);
+                }
+            } catch (err) {
+                showManualCopyAlert(text);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function showSuccessToast() {
+            toast.style.display = "block";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 2000);
+        }
+
+        function showManualCopyAlert(text) {
+            alert("เนื่องจากระบบความปลอดภัยของมือถือ ให้คุณคัดลอกข้อความด้านล่างนี้ได้เลยครับ:\n\n" + text);
+        }
+
+        function resetChecklist() {
+            const checkboxes = document.querySelectorAll('.student-list input[type="checkbox"]');
+            checkboxes.forEach(box => {
+                box.checked = false;
+                box.parentElement.classList.remove("absent");
+            });
+        }
+
+        renderStudents();
+    </script>
+</body>
+</html>
